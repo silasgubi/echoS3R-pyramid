@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). Versions before 0.6.0 are described in the git history.
 
+## 0.6.2 - 2026-12-19
+
+### Fixed
+
+- Builds on ESPHome 2026.11 and later (tested on 2026.12.1). Two changes in that release broke the build:
+  - The `github://` shorthand no longer accepts a subfolder, so `github://m5stack/esphome-yaml/components` failed
+    with "Source is not a file system path". The M5 components now use the long `type: git` form, pinned to a
+    commit (`refresh: never`) so builds do not change when that repository does.
+  - The light API replaced `get_view_internal()` with a color accessor. The `pyramidrgb` light now uses the new
+    accessor on 2026.11+ and keeps the old code path on earlier versions.
+
 ## 0.6.1 - 2026-10-23
 
 ### Fixed

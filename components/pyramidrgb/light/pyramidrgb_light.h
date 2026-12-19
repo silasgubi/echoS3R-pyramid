@@ -4,6 +4,7 @@
 #include "esphome/components/i2c/i2c.h"
 #include "esphome/components/light/addressable_light.h"
 #include "esphome/core/log.h"
+#include "esphome/core/version.h"
 
 namespace esphome {
 namespace pyramidrgb {
@@ -18,6 +19,10 @@ namespace pyramidrgb {
 // go to I2C (a bus shared with the codecs/touch, so economy matters).
 class PyramidRGBLight : public light::AddressableLight, public i2c::I2CDevice {
  public:
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  // ESPHome 2026.11 replaced get_view_internal() with a color accessor.
+  PyramidRGBLight() { this->accessor_ = &this->accessor_impl_; }
+#endif
   void setup() override;
   void dump_config() override;
   float get_setup_priority() const override { return setup_priority::HARDWARE; }
@@ -47,11 +52,17 @@ class PyramidRGBLight : public light::AddressableLight, public i2c::I2CDevice {
   static const uint8_t LEDS_PER_ZONE = 7;
   static const uint8_t NUM_ZONES = 4;
 
+#if ESPHOME_VERSION_CODE < VERSION_CODE(2026, 11, 0)
   light::ESPColorView get_view_internal(int32_t index) const override;
+#endif
   void flush_zone_(uint8_t zone);
 
   uint8_t buf_[NUM_LEDS * 3] = {0};
   uint8_t effect_data_[NUM_LEDS] = {0};
+#if ESPHOME_VERSION_CODE >= VERSION_CODE(2026, 11, 0)
+  // Same RGB buffer layout as before (R, G, B per LED), color-corrected on write.
+  light::CorrectedBufferColorAccessor accessor_impl_{this->buf_, this->effect_data_, {0, 1, 2}, &this->correction_};
+#endif
   uint8_t last_sent_[NUM_ZONES][LEDS_PER_ZONE * 4];
   bool zone_ever_sent_[NUM_ZONES] = {false, false, false, false};
   uint8_t initial_brightness_{80};

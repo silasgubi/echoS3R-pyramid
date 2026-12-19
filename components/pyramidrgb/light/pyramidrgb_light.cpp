@@ -34,12 +34,14 @@ bool PyramidRGBLight::set_strip_brightness(uint8_t strip, uint8_t pct) {
   return this->write_byte(BRIGHT_REG[strip - 1], b);
 }
 
+#if ESPHOME_VERSION_CODE < VERSION_CODE(2026, 11, 0)
 light::ESPColorView PyramidRGBLight::get_view_internal(int32_t index) const {
   auto *buf = const_cast<uint8_t *>(this->buf_);
   auto *effect = const_cast<uint8_t *>(this->effect_data_);
   return {buf + index * 3 + 0, buf + index * 3 + 1, buf + index * 3 + 2,
           nullptr, effect + index, &this->correction_};
 }
+#endif
 
 void PyramidRGBLight::write_state(light::LightState *state) {
   for (uint8_t z = 0; z < NUM_ZONES; z++)

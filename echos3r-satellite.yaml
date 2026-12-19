@@ -1,7 +1,7 @@
 # =============================================================================
 # ECHO PYRAMID (Atom EchoS3R + Voice Pyramid Base)
 # =============================================================================
-# Version: 0.6.1 (builds on ESPHome 2026.10: audio files are now const)
+# Version: 0.6.2 (builds on ESPHome 2026.11+: long-form git source, new light accessor)
 # 0.6.0: protection kit (chip temperature, thermal protection, safe mode after
 # reboot loops, base I2C fault watch; music releases the mic)
 # 0.5.2: fast wake (Wake Sound switch OFF by default), volume_max 0.70
@@ -177,9 +177,15 @@ external_components:
       type: local
       path: components
     components: [pyramidrgb]
-  - source: github://m5stack/esphome-yaml/components
+  # Long form since ESPHome 2026.11: the github:// shorthand no longer takes a
+  # subfolder (".../components"). Pinned by commit: the M5 repo changes often.
+  - source:
+      type: git
+      url: https://github.com/m5stack/esphome-yaml
+      ref: 4121c9539089c6b69b3dc55c34bc8d4e6b98aca6
+      path: components
     components: [aw87559, si5351, pyramidtouch]
-    refresh: 0s
+    refresh: never
 
 i2c:
   - id: ext_bus
